@@ -1,0 +1,6 @@
+{
+  "name": "CapKita",
+  "description": "Aplikasi kartu stiker dan stempel loyalitas pelanggan dengan scan QR, persetujuan penjual real-time, dan kirim stiker ke WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

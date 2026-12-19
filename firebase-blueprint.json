@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "StampProgram": {
+      "title": "StampProgram",
+      "description": "Loyalty sticker card template created by a seller with a QR code (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Seller Firebase Auth UID." },
+        "shopName": { "type": "string", "description": "Shop or business name." },
+        "programTitle": { "type": "string", "description": "Card title, e.g. Kopi Susu Series." },
+        "rewardText": { "type": "string", "description": "Free menu reward description." },
+        "targetStamps": { "type": "integer", "description": "Number of stamps required (3 to 20)." },
+        "themeKey": { "type": "string", "enum": ["terracotta", "sage", "indigo", "amber", "berry", "emerald", "slate", "coral"] },
+        "cardStyle": { "type": "string", "enum": ["classic", "minimal", "vintage", "custom"] },
+        "stampIconKey": { "type": "string", "enum": ["coffee", "star", "bakery", "heart", "sparkle"] },
+        "qrCode": { "type": "string", "description": "Uppercase alphanumeric code matching document ID." },
+        "shopPhone": { "type": "string", "description": "Optional public business WhatsApp hotline." },
+        "active": { "type": "boolean", "description": "Whether program accepts new stamp requests." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerUid", "shopName", "programTitle", "rewardText", "targetStamps", "themeKey", "stampIconKey", "qrCode", "active", "createdAt", "updatedAt"]
+    },
+    "StampRequest": {
+      "title": "StampRequest",
+      "description": "Customer request for 1 stamp awaiting seller approval.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Seller UID matching program ownerUid." },
+        "requesterUid": { "type": "string", "description": "Customer Firebase Auth UID." },
+        "programId": { "type": "string", "description": "Referenced StampProgram document ID." },
+        "programTitle": { "type": "string" },
+        "shopName": { "type": "string" },
+        "targetStamps": { "type": "integer" },
+        "rewardText": { "type": "string" },
+        "themeKey": { "type": "string", "enum": ["terracotta", "sage", "indigo", "amber", "berry", "emerald", "slate", "coral"] },
+        "cardStyle": { "type": "string", "enum": ["classic", "minimal", "vintage", "custom"] },
+        "stampIconKey": { "type": "string", "enum": ["coffee", "star", "bakery", "heart", "sparkle"] },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string", "description": "Customer WhatsApp/phone digits." },
+        "note": { "type": "string", "description": "Optional purchase note." },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerUid", "requesterUid", "programId", "programTitle", "shopName", "targetStamps", "rewardText", "themeKey", "stampIconKey", "customerName", "customerPhone", "status", "createdAt", "updatedAt"]
+    },
+    "LoyaltyCard": {
+      "title": "LoyaltyCard",
+      "description": "Customer stamped sticker card progress for a specific program.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "programId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "programTitle": { "type": "string" },
+        "rewardText": { "type": "string" },
+        "targetStamps": { "type": "integer" },
+        "themeKey": { "type": "string", "enum": ["terracotta", "sage", "indigo", "amber", "berry", "emerald", "slate", "coral"] },
+        "cardStyle": { "type": "string", "enum": ["classic", "minimal", "vintage", "custom"] },
+        "stampIconKey": { "type": "string", "enum": ["coffee", "star", "bakery", "heart", "sparkle"] },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "stampCount": { "type": "integer" },
+        "totalStampsEarned": { "type": "integer" },
+        "totalRedeemed": { "type": "integer" },
+        "voucherCode": { "type": "string" },
+        "stampDates": { "type": "array" },
+        "rewardReady": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerUid", "customerUid", "programId", "shopName", "programTitle", "rewardText", "targetStamps", "themeKey", "stampIconKey", "customerName", "customerPhone", "stampCount", "totalStampsEarned", "totalRedeemed", "voucherCode", "stampDates", "rewardReady", "createdAt", "updatedAt"]
+    },
+    "Redemption": {
+      "title": "Redemption",
+      "description": "Record of a claimed free menu reward when a sticker card reaches target stamps.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "cardId": { "type": "string" },
+        "programId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "rewardText": { "type": "string" },
+        "voucherCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerUid", "customerUid", "cardId", "programId", "shopName", "customerName", "customerPhone", "rewardText", "voucherCode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/StampProgram" },
+      "description": "Publicly readable (by scanned QR ID) non-PII loyalty card templates managed by their ownerUid."
+    },
+    "/stampRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/StampRequest" },
+      "description": "Pending and decided stamp requests visible only to seller ownerUid and buyer requesterUid."
+    },
+    "/loyaltyCards/{cardId}": {
+      "schema": { "$ref": "#/entities/LoyaltyCard" },
+      "description": "Customer sticker card progress visible only to seller ownerUid and buyer customerUid."
+    },
+    "/redemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/Redemption" },
+      "description": "Free menu reward redemption log visible only to seller ownerUid and buyer customerUid."
+    }
+  }
+}

@@ -1,0 +1,231 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidThemeKey(val) {
+      return val is string && val in ['terracotta', 'sage', 'indigo', 'amber', 'berry', 'emerald', 'slate', 'coral'];
+    }
+
+    function isValidCardStyle(val) {
+      return val is string && val in ['classic', 'minimal', 'vintage', 'custom'];
+    }
+
+    function isValidIconKey(val) {
+      return val is string && val in ['coffee', 'star', 'bakery', 'heart', 'sparkle'];
+    }
+
+    function isValidPhone(val) {
+      return val is string && val.size() >= 6 && val.size() <= 20 && val.matches('^[0-9+\\-\\s]+$');
+    }
+
+    function isRecentTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProgram(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 60 &&
+        data.programTitle is string && data.programTitle.size() >= 1 && data.programTitle.size() <= 80 &&
+        data.rewardText is string && data.rewardText.size() >= 1 && data.rewardText.size() <= 100 &&
+        data.targetStamps is int && data.targetStamps >= 3 && data.targetStamps <= 20 &&
+        isValidThemeKey(data.themeKey) &&
+        (!('cardStyle' in data) || isValidCardStyle(data.cardStyle)) &&
+        isValidIconKey(data.stampIconKey) &&
+        data.qrCode is string && data.qrCode.size() >= 4 && data.qrCode.size() <= 40 && data.qrCode.matches('^[A-Z0-9_\\-]+$') &&
+        (!('shopPhone' in data) || (data.shopPhone is string && data.shopPhone.size() <= 20)) &&
+        data.active is bool &&
+        isRecentTimestamp(data.createdAt) &&
+        isRecentTimestamp(data.updatedAt);
+    }
+
+    function isValidStampRequest(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.requesterUid is string && data.requesterUid.size() >= 1 && data.requesterUid.size() <= 128 &&
+        data.programId is string && isValidId(data.programId) &&
+        data.programTitle is string && data.programTitle.size() >= 1 && data.programTitle.size() <= 80 &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 60 &&
+        data.targetStamps is int && data.targetStamps >= 3 && data.targetStamps <= 20 &&
+        data.rewardText is string && data.rewardText.size() >= 1 && data.rewardText.size() <= 100 &&
+        isValidThemeKey(data.themeKey) &&
+        (!('cardStyle' in data) || isValidCardStyle(data.cardStyle)) &&
+        isValidIconKey(data.stampIconKey) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 60 &&
+        isValidPhone(data.customerPhone) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 120)) &&
+        data.status is string && data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        isRecentTimestamp(data.createdAt) &&
+        isRecentTimestamp(data.updatedAt);
+    }
+
+    function isValidLoyaltyCard(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+        data.programId is string && isValidId(data.programId) &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 60 &&
+        data.programTitle is string && data.programTitle.size() >= 1 && data.programTitle.size() <= 80 &&
+        data.rewardText is string && data.rewardText.size() >= 1 && data.rewardText.size() <= 100 &&
+        data.targetStamps is int && data.targetStamps >= 3 && data.targetStamps <= 20 &&
+        isValidThemeKey(data.themeKey) &&
+        (!('cardStyle' in data) || isValidCardStyle(data.cardStyle)) &&
+        isValidIconKey(data.stampIconKey) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 60 &&
+        isValidPhone(data.customerPhone) &&
+        data.stampCount is int && data.stampCount >= 0 && data.stampCount <= 20 &&
+        data.totalStampsEarned is int && data.totalStampsEarned >= 0 && data.totalStampsEarned <= 10000 &&
+        data.totalRedeemed is int && data.totalRedeemed >= 0 && data.totalRedeemed <= 1000 &&
+        data.voucherCode is string && data.voucherCode.size() >= 4 && data.voucherCode.size() <= 24 &&
+        data.stampDates is list && data.stampDates.size() <= 20 &&
+        (data.stampDates.size() == 0 || data.stampDates[0] is string) &&
+        data.rewardReady is bool &&
+        isRecentTimestamp(data.createdAt) &&
+        isRecentTimestamp(data.updatedAt);
+    }
+
+    function isValidRedemption(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+        data.cardId is string && isValidId(data.cardId) &&
+        data.programId is string && isValidId(data.programId) &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 60 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 60 &&
+        isValidPhone(data.customerPhone) &&
+        data.rewardText is string && data.rewardText.size() >= 1 && data.rewardText.size() <= 100 &&
+        data.voucherCode is string && data.voucherCode.size() >= 4 && data.voucherCode.size() <= 24 &&
+        isRecentTimestamp(data.createdAt);
+    }
+
+    // --- 1. Stamp Programs (non-PII card templates) ---
+    match /programs/{programId} {
+      allow get: if isSignedIn() && isValidId(programId);
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+        isValidId(programId) &&
+        isValidProgram(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().qrCode == programId &&
+        incoming().keys().hasAll(['ownerUid', 'shopName', 'programTitle', 'rewardText', 'targetStamps', 'themeKey', 'stampIconKey', 'qrCode', 'active', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'shopName', 'programTitle', 'rewardText', 'targetStamps', 'themeKey', 'cardStyle', 'stampIconKey', 'qrCode', 'shopPhone', 'active', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() &&
+        isValidId(programId) &&
+        isValidProgram(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().qrCode == existing().qrCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['shopName', 'programTitle', 'rewardText', 'targetStamps', 'themeKey', 'cardStyle', 'stampIconKey', 'shopPhone', 'active', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(programId) && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- 2. Stamp Requests (PII protected) ---
+    match /stampRequests/{requestId} {
+      allow get: if isSignedIn() &&
+        isValidId(requestId) &&
+        (existing().ownerUid == request.auth.uid || existing().requesterUid == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (resource.data.ownerUid == request.auth.uid || resource.data.requesterUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(requestId) &&
+        isValidStampRequest(incoming()) &&
+        incoming().requesterUid == request.auth.uid &&
+        incoming().status == 'PENDING' &&
+        incoming().keys().hasAll(['ownerUid', 'requesterUid', 'programId', 'programTitle', 'shopName', 'targetStamps', 'rewardText', 'themeKey', 'stampIconKey', 'customerName', 'customerPhone', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'requesterUid', 'programId', 'programTitle', 'shopName', 'targetStamps', 'rewardText', 'themeKey', 'cardStyle', 'stampIconKey', 'customerName', 'customerPhone', 'note', 'status', 'createdAt', 'updatedAt']) &&
+        exists(/databases/$(database)/documents/programs/$(incoming().programId)) &&
+        get(/databases/$(database)/documents/programs/$(incoming().programId)).data.ownerUid == incoming().ownerUid &&
+        get(/databases/$(database)/documents/programs/$(incoming().programId)).data.active == true;
+
+      allow update: if isSignedIn() &&
+        isValidId(requestId) &&
+        isValidStampRequest(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        existing().status == 'PENDING' &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().requesterUid == existing().requesterUid &&
+        incoming().programId == existing().programId &&
+        incoming().createdAt == existing().createdAt &&
+        (incoming().status == 'APPROVED' || incoming().status == 'REJECTED') &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(requestId) && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- 3. Customer Loyalty Cards (PII protected) ---
+    match /loyaltyCards/{cardId} {
+      allow get: if isSignedIn() &&
+        isValidId(cardId) &&
+        (resource == null || existing().ownerUid == request.auth.uid || existing().customerUid == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (resource.data.ownerUid == request.auth.uid || resource.data.customerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(cardId) &&
+        isValidLoyaltyCard(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll(['ownerUid', 'customerUid', 'programId', 'shopName', 'programTitle', 'rewardText', 'targetStamps', 'themeKey', 'stampIconKey', 'customerName', 'customerPhone', 'stampCount', 'totalStampsEarned', 'totalRedeemed', 'voucherCode', 'stampDates', 'rewardReady', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'customerUid', 'programId', 'shopName', 'programTitle', 'rewardText', 'targetStamps', 'themeKey', 'cardStyle', 'stampIconKey', 'customerName', 'customerPhone', 'stampCount', 'totalStampsEarned', 'totalRedeemed', 'voucherCode', 'stampDates', 'rewardReady', 'createdAt', 'updatedAt']) &&
+        exists(/databases/$(database)/documents/programs/$(incoming().programId)) &&
+        get(/databases/$(database)/documents/programs/$(incoming().programId)).data.ownerUid == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+        isValidId(cardId) &&
+        isValidLoyaltyCard(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().customerUid == existing().customerUid &&
+        incoming().programId == existing().programId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'customerPhone', 'stampCount', 'totalStampsEarned', 'totalRedeemed', 'voucherCode', 'stampDates', 'rewardReady', 'programTitle', 'shopName', 'rewardText', 'targetStamps', 'themeKey', 'cardStyle', 'stampIconKey', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(cardId) && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- 4. Reward Redemptions Log (PII protected) ---
+    match /redemptions/{redemptionId} {
+      allow get: if isSignedIn() &&
+        isValidId(redemptionId) &&
+        (existing().ownerUid == request.auth.uid || existing().customerUid == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (resource.data.ownerUid == request.auth.uid || resource.data.customerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(redemptionId) &&
+        isValidRedemption(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().keys().hasAll(['ownerUid', 'customerUid', 'cardId', 'programId', 'shopName', 'customerName', 'customerPhone', 'rewardText', 'voucherCode', 'createdAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'customerUid', 'cardId', 'programId', 'shopName', 'customerName', 'customerPhone', 'rewardText', 'voucherCode', 'createdAt']);
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(redemptionId) && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

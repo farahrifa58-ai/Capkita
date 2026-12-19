@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CapKita</string>
+    <string name="tagline">Kartu stiker &amp; stempel loyalitas digital</string>
+    <string name="auth_headline">Stempel Loyalitas Digital untuk Toko Anda</string>
+    <string name="auth_subtitle">Buat kartu stiker isi 10 cap gratis 1 menu. Pembeli cukup scan QR pakai kamera HP langsung ke WhatsApp Anda, lalu kirim balik kartu stikernya.</string>
+    <string name="sign_in_google">Masuk dengan Google</string>
+    <string name="sign_out">Keluar</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_scan">Catat Cap</string>
+    <string name="nav_approvals">Riwayat</string>
+    <string name="nav_customers">Pelanggan</string>
+    <string name="notif_channel_name">Permintaan Stempel Baru</string>
+    <string name="notif_channel_desc">Notifikasi saat pembeli mengajukan stempel cap lewat scan QR</string>
+    <string name="share_sticker_chooser">Kirim Kartu Stiker ke WhatsApp</string>
+    <string name="share_qr_chooser">Bagikan Poster QR Stempel</string>
+</resources>
